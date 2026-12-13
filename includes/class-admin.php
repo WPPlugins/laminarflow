@@ -155,6 +155,7 @@ final class Admin {
 					'checking'  => __( 'Checking: %1$s of %2$s pages and posts read.', 'laminarflow' ),
 					'finishing' => __( 'Reading your footer and your settings.', 'laminarflow' ),
 					'failed'    => __( 'The check-up stopped: your site did not answer. Reload the page to continue it.', 'laminarflow' ),
+					'unsaved'   => Checkup::unsaved_words( true ),
 					'saving'    => __( 'Saving.', 'laminarflow' ),
 					'error'     => __( 'This did not work: reload the page and try again.', 'laminarflow' ),
 					'done'      => __( 'Done', 'laminarflow' ),
@@ -204,7 +205,7 @@ final class Admin {
 
 	/**
 	 * Starts or continues a quick check without the page's script: runs up to 20 seconds (3 from the dashboard), then
-	 * goes back to the page.
+	 * goes back to the page, with a message when the check could not be stored.
 	 *
 	 * @return void
 	 */
@@ -212,17 +213,19 @@ final class Admin {
 		check_admin_referer( 'laminarflow_checkup' );
 		self::allow( 'edit_posts' );
 		$continue = isset( $_POST['continue'] ) && '' !== sanitize_key( wp_unslash( $_POST['continue'] ) );
-		if ( ! $continue || ! Checkup::run() ) {
-			Checkup::start();
-		}
+		$stored   = $continue && Checkup::run() ? true : null !== Checkup::start();
 		// From the dashboard: a short run, which the plugin's page continues.
 		$dashboard = isset( $_POST['from'] ) && 'dashboard' === sanitize_key( wp_unslash( $_POST['from'] ) );
-		Checkup::run_for( $dashboard ? 3.0 : 20.0 );
+		$progress  = $stored ? Checkup::run_for( $dashboard ? 3.0 : 20.0 ) : array( 'failed' => true );
+		if ( ! empty( $progress['failed'] ) ) {
+			self::flash( 'error', Checkup::unsaved_words( false ) );
+		}
 		self::back( array( 'quick' => '1' ) );
 	}
 
 	/**
-	 * One batch of the quick check, for the page's script: starts one first when asked. Answers its progress in JSON.
+	 * One batch of the quick check, for the page's script: starts one first when asked. Answers its progress in JSON,
+	 * with "failed" when the check could not be stored.
 	 *
 	 * @return void
 	 */
@@ -230,8 +233,16 @@ final class Admin {
 		check_ajax_referer( 'laminarflow_checkup' );
 		self::allow( 'edit_posts' );
 		$start = isset( $_POST['start'] ) && '' !== sanitize_key( wp_unslash( $_POST['start'] ) );
-		if ( $start || ! Checkup::run() ) {
-			Checkup::start();
+		if ( ( $start || ! Checkup::run() ) && null === Checkup::start() ) {
+			// The check could not be stored: the page says so.
+			wp_send_json_success(
+				array(
+					'done'    => false,
+					'checked' => 0,
+					'total'   => 0,
+					'failed'  => true,
+				)
+			);
 		}
 		wp_send_json_success( Checkup::step( 4.0 ) );
 	}

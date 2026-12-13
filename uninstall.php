@@ -20,7 +20,10 @@ require_once __DIR__ . '/laminarflow.php';
  */
 function uninstall_site() {
 	Connection::uninstall( 5 );
-	foreach ( array( Checkup::RESULT_OPTION, Checkup::RUN_OPTION, Checkup::LOCK_OPTION, 'laminarflow_shown', 'laminarflow_version', Theme_Places::HIDDEN_OPTION, 'laminarflow_kept_places', Fixes::OFF_OPTION, Connection::SIGNUP_OPTION, Connection::OPTION, Connection::ENDED_OPTION, Connection::RECONNECT_OPTION, Signature::NONCES_OPTION, Signature::LOCK_OPTION ) as $option ) {
+	// The quick check's result and a check under way, each with the parts a large one is kept in.
+	Checkup::forget( Checkup::RESULT_OPTION );
+	Checkup::forget( Checkup::RUN_OPTION );
+	foreach ( array( Checkup::LOCK_OPTION, 'laminarflow_shown', 'laminarflow_version', Theme_Places::HIDDEN_OPTION, 'laminarflow_kept_places', Fixes::OFF_OPTION, Connection::SIGNUP_OPTION, Connection::OPTION, Connection::ENDED_OPTION, Connection::RECONNECT_OPTION, Signature::NONCES_OPTION, Signature::LOCK_OPTION ) as $option ) {
 		delete_option( $option );
 	}
 	foreach ( str_split( Content_Routes::ARTICLE_LOCKS ) as $lock ) {

@@ -79,6 +79,11 @@
 						throw new Error( 'step' );
 					}
 					var progress = json.data;
+					// The check could not be stored: it stops here, and says so.
+					if ( progress.failed ) {
+						note.textContent = config.unsaved;
+						return;
+					}
 					bar.max = Math.max( progress.total, 1 );
 					bar.value = progress.checked;
 					note.textContent = progress.checked >= progress.total && ! progress.done

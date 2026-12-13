@@ -1421,19 +1421,25 @@ final class Fixes {
 	const OFF_OPTION = 'laminarflow_taken_off';
 
 	/**
+	 * The most pages the choice of a page to take off lists (off_choices()).
+	 */
+	const OFF_CHOICES = 200;
+
+	/**
 	 * Whether this user may take a post or page off the site: published, theirs to edit and publish, and not the home
 	 * page, the posts page, the privacy policy or one of WooCommerce's pages.
 	 *
-	 * @param int $post_id The post.
+	 * @param int        $post_id The post.
+	 * @param int[]|null $own     The site's own pages when the caller read them already (own_pages()), or null.
 	 * @return bool
 	 */
-	public static function may_take_off( $post_id ) {
+	public static function may_take_off( $post_id, $own = null ) {
 		$post = get_post( (int) $post_id );
 		if ( ! $post instanceof \WP_Post || ! in_array( $post->post_type, array( 'post', 'page' ), true ) || 'publish' !== $post->post_status || ! self::may_publish( $post ) ) {
 			return false;
 		}
 
-		return ! self::is_own_page( $post );
+		return ! self::is_own_page( $post, $own );
 	}
 
 	/**
@@ -1479,11 +1485,12 @@ final class Fixes {
 	/**
 	 * Whether a post is one of the site's own pages.
 	 *
-	 * @param \WP_Post $post The post.
+	 * @param \WP_Post   $post The post.
+	 * @param int[]|null $own  The site's own pages when the caller read them already (own_pages()), or null.
 	 * @return bool
 	 */
-	public static function is_own_page( \WP_Post $post ) {
-		return in_array( $post->ID, self::own_pages(), true ) || Checkup::is_shop_page( $post );
+	public static function is_own_page( \WP_Post $post, $own = null ) {
+		return in_array( $post->ID, is_array( $own ) ? $own : self::own_pages(), true ) || Checkup::is_shop_page( $post );
 	}
 
 	/**
@@ -1500,39 +1507,87 @@ final class Fixes {
 	}
 
 	/**
-	 * The published pages this user may take off, by title, and the post named.
+	 * The published pages this user may take off, by title, OFF_CHOICES at most, and the post or page named. The pages
+	 * are read OFF_CHOICES at a time, five times at most, and the site's own pages once: the page that lists them never
+	 * reads every page of a large site. With $search, only the pages whose title holds these words.
 	 *
-	 * @param int $named A post or page to include, or 0.
-	 * @return array<int, string> Their titles, by ID.
+	 * @param int    $named  A post or page to include, or 0.
+	 * @param string $search Words of a title, or an empty string.
+	 * @return array{pages: array<int, string>, more: bool} Their titles, by ID, and whether the site has more pages
+	 *                                                      than these: one this user may take off, or pages not read.
 	 */
-	public static function pages_to_take_off( $named ) {
+	public static function off_choices( $named, $search = '' ) {
 		$list = array();
-		if ( ! current_user_can( 'publish_pages' ) && ! current_user_can( 'publish_posts' ) ) {
-			return $list;
-		}
-		$pages = get_posts(
-			array(
+		$more = false;
+		$own  = null;
+		$type = get_post_type_object( 'page' );
+		// may_publish() asks this of every page: without it, no page is read.
+		if ( $type && current_user_can( $type->cap->publish_posts ) ) {
+			$own   = self::own_pages();
+			$query = array(
 				'post_type'              => 'page',
 				'post_status'            => 'publish',
-				'numberposts'            => -1,
+				'posts_per_page'         => self::OFF_CHOICES,
 				'orderby'                => 'title',
 				'order'                  => 'ASC',
+				'no_found_rows'          => true,
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
-			)
-		);
-		$post  = $named > 0 ? get_post( $named ) : null;
-		if ( $post instanceof \WP_Post && 'post' === $post->post_type ) {
-			array_unshift( $pages, $post );
-		}
-		foreach ( $pages as $page ) {
-			if ( self::may_take_off( $page->ID ) ) {
-				$title             = trim( wp_strip_all_tags( (string) $page->post_title ) );
-				$list[ $page->ID ] = '' !== $title ? $title : '#' . $page->ID;
+			);
+			// The words as they are typed, in the title: one piece of text, and a "-" before it excludes nothing.
+			$whole = static function () {
+				return false;
+			};
+			if ( '' !== $search ) {
+				$query['s']              = $search;
+				$query['sentence']       = true;
+				$query['search_columns'] = array( 'post_title' );
+				add_filter( 'wp_query_search_exclusion_prefix', $whole );
 			}
+			$read = 0;
+			do {
+				$pages = get_posts( $query + array( 'offset' => $read ) );
+				foreach ( $pages as $page ) {
+					if ( ! self::may_take_off( $page->ID, $own ) ) {
+						continue;
+					}
+					// One more than the list holds: said, and found by its title.
+					if ( count( $list ) >= self::OFF_CHOICES ) {
+						$more = true;
+						break;
+					}
+					$list[ $page->ID ] = self::off_title( $page );
+				}
+				$read += count( $pages );
+				$full  = count( $pages ) >= self::OFF_CHOICES;
+				// Pages are left unread after the fifth list.
+				if ( $full && ! $more && $read >= 5 * self::OFF_CHOICES ) {
+					$more = true;
+				}
+			} while ( $full && ! $more );
+			remove_filter( 'wp_query_search_exclusion_prefix', $whole );
+		}
+		$post = $named > 0 ? get_post( $named ) : null;
+		if ( $post instanceof \WP_Post && ! isset( $list[ $post->ID ] ) && self::may_take_off( $post->ID, $own ) ) {
+			$list = array( $post->ID => self::off_title( $post ) ) + $list;
 		}
 
-		return $list;
+		return array(
+			'pages' => $list,
+			'more'  => $more,
+		);
+	}
+
+	/**
+	 * The title of a post in the choice of a page to take off, as plain text, or its number.
+	 *
+	 * @param \WP_Post $post The post.
+	 * @return string
+	 */
+	private static function off_title( \WP_Post $post ) {
+		$title = trim( wp_strip_all_tags( (string) $post->post_title ) );
+
+		return '' !== $title ? $title : '#' . $post->ID;
 	}
 
 	/**

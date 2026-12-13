@@ -1,14 +1,14 @@
-=== LaminarFlow ===
+=== LaminarFlow: Site Check, Broken Links and Alt Text ===
 Contributors: laminarflowai
 Tags: seo, broken links, alt text, meta description, site audit
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Free quick check in WordPress: links that lead nowhere, photos and pages without a description, the footer year. Optional: LaminarFlow's Autopilot.
+Find and fix dead links to your own pages, photos without alt text, pages without a meta description and an old footer year. Free, in WordPress.
 
 == Description ==
 
@@ -16,7 +16,7 @@ LaminarFlow checks your site inside WordPress, free: no account, nothing sent. E
 
 = The free quick check =
 
-**Check my site** reads your published posts, pages and WooCommerce products, menus, widgets, footer, synced patterns, a few settings, and lists every item it finds:
+**Check my site**, on the **LaminarFlow** page, reads your published posts, pages and WooCommerce products, menus, widgets, footer, synced patterns, a few settings, and lists every item it finds:
 
 * links to your own pages that seem to lead nowhere, judged from WordPress's records;
 * photos without a description (alt text), in posts, pages and products and as featured images;
@@ -29,7 +29,7 @@ Page builder pages are listed apart and never changed; WooCommerce's cart, check
 
 = Fixes you can make here, free =
 
-* **A description for search engines**: typed, in your SEO plugin; with none, the plugin keeps it.
+* **A description for search engines**: typed, in your SEO plugin; with none, from WordPress 6.9, the plugin keeps it and adds it to the page when no other gives one.
 * **A photo's description**: typed, in the posts listed and in the media library when it has none there.
 * **Links that seem to lead nowhere**: **Remove the link, keep its words**, or another address. In a menu: **Hide it from the menu** or **Remove it from the menu** (a block menu).
 * **Main heading**: the first Heading 2 becomes the Heading 1.
@@ -37,13 +37,13 @@ Page builder pages are listed apart and never changed; WooCommerce's cart, check
 * **Let search engines in** (administrators).
 * **Take a page off your site**: it becomes a draft (not your home, blog, privacy or shop page); **Put it back** publishes it again.
 
-Each fix needs your role's right. **Changed here** lists the changes of products, widgets, footer parts, patterns and block menus; revisions keep those of other posts and pages. Nothing is trashed or deleted.
+Each fix needs your role's right and can be undone: a description in your SEO plugin (without one, on this page), a photo's in the media library, a hidden menu item (**Show it again**), other changes under **Changed here** (products, widgets, footer parts, patterns, block menus) or in revisions (posts, pages). Nothing is trashed or deleted.
 
 = Autopilot, by LaminarFlow (optional, a service) =
 
 Once connected, Autopilot prepares in your LaminarFlow inbox: descriptions of photos and for search engines, fixes for dead links and passed dates and, with a paid plan, draft articles about your site's subjects. Its servers open each page as visitors see it; an AI model judges the dates and writes the texts. Your site changes as you approve or choose in LaminarFlow. Free trial: 25 AI fixes for 30 days, no card; see the [plans](https://www.laminarflow.ai/pricing).
 
-Signing up asks an administrator for an email, the author of articles and two boxes (terms and privacy policy, a backup of the site). An email that has an account receives a code to type.
+Signing up asks an administrator for an email, the author of articles and two boxes (terms and privacy policy, a backup of the site). An email with an account gets a code to type.
 
 = What LaminarFlow may do on your site =
 
@@ -71,23 +71,11 @@ The plugin talks to LaminarFlow (https://www.laminarflow.ai), a service of Swiss
 
 The quick check opens your own home page and one page per kind of template, and that page again when you set its main heading (no cookies, 10 seconds, 3 redirects on your host).
 
-== Installation ==
-
-Activate it, open **LaminarFlow**, click **Check my site**.
-
 == Frequently Asked Questions ==
-
-= Can I undo a fix? =
-
-Yes. Edit a description in your SEO plugin (or on this page without one) and a photo's description in the media library. Restore a post from its revisions or under **Changed here**. **Show it again** brings back a hidden menu item, **Put it back** a page taken off.
 
 = Does it work with a page cache? =
 
 Yes. After a description or LaminarFlow's change, the plugin asks LiteSpeed Cache, W3 Total Cache, WP Fastest Cache, WP-Optimize, Breeze, Hummingbird, Speed Optimizer and Cache Enabler to drop that post.
-
-= What if I have no SEO plugin? =
-
-On WordPress 6.9 and later, the plugin adds each description it keeps to the head of its page, only when nothing else gives one. Before 6.9, install an SEO plugin.
 
 = What does deleting the plugin remove? =
 
@@ -97,7 +85,17 @@ Everything the plugin keeps, including descriptions kept without an SEO plugin a
 
 The plugin keeps on your site until it is deleted: the last quick check, kept descriptions, hidden menu items, pages taken off, the marks of what LaminarFlow added, and each user's choice for the widget. It keeps for a time, counted while the plugin is active: copies under **Changed here** (your fixes until put back, LaminarFlow's 30 days), a sign-up (15 minutes), the connection with its token, key, email, author and address (until it ends), the numbers of LaminarFlow's requests (a day at most), LaminarFlow's status (5 minutes), how a connection ended (its email and score 30 days), a message (until shown). No cookie.
 
+== Screenshots ==
+
+1. The quick check's result: what to fix.
+2. Links that lead nowhere, each with its fixes.
+3. Changed here, with Put it back.
+4. Connecting Autopilot: what it can read and change.
+
 == Changelog ==
 
-= 1.5.0 =
-* No WordPress user, role or application password: signed requests to this plugin's routes only. The update removes what earlier versions made; then click Connect again.
+= 1.5.1 =
+* Very large sites: the quick check runs in short steps, saves in parts, reads each post once and says when it cannot save.
+* Take a page off lists 200 pages; find others by title.
+* Wide screens: Remove the link no longer hides under the address field.
+* New name, screenshots.

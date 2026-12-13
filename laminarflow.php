@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       LaminarFlow
+ * Plugin Name:       LaminarFlow: Site Check, Broken Links and Alt Text
  * Plugin URI:        https://www.laminarflow.ai/docs/plugin
  * Description:       A free quick check of your site: dead links, photos and pages without a description, headings, the footer year. Optional: Autopilot.
- * Version:           1.5.0
+ * Version:           1.5.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            LaminarFlow
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The plugin's version.
  */
-const VERSION = '1.5.0';
+const VERSION = '1.5.1';
 
 /**
  * The plugin's main file.

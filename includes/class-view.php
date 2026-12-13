@@ -115,21 +115,30 @@ final class View {
 
 	/**
 	 * Prints the choice of a page to take off the site, with the published pages this user may take off and the post named
-	 * by "off" in the address, and the posts and pages taken off here, each with Put it back.
+	 * by "off" in the address, and the posts and pages taken off here, each with Put it back. A site with more pages
+	 * than the choice lists (Fixes::OFF_CHOICES) gets a field that finds a page by its title: "off_title" in the
+	 * address, which only changes the pages listed.
 	 *
 	 * @return void
 	 */
 	private static function take_off() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only preselects a choice of the form below.
-		$id    = isset( $_GET['off'] ) ? absint( $_GET['off'] ) : 0;
-		$off   = Fixes::taken_off();
-		$pages = Fixes::pages_to_take_off( $id );
-		if ( ! $off && ! $pages && ! current_user_can( 'publish_pages' ) ) {
+		$id = isset( $_GET['off'] ) ? absint( $_GET['off'] ) : 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses the pages the form below lists.
+		$search = isset( $_GET['off_title'] ) ? trim( mb_substr( sanitize_text_field( wp_unslash( $_GET['off_title'] ) ), 0, 100 ) ) : '';
+		$off    = Fixes::taken_off();
+		$choice = Fixes::off_choices( $id, $search );
+		$pages  = $choice['pages'];
+		if ( ! $off && ! $pages && '' === $search && ! current_user_can( 'publish_pages' ) ) {
 			return;
 		}
 		echo '<section class="laminarflow-findings laminarflow-off" id="laminarflow-off" aria-labelledby="laminarflow-off-title">';
 		echo '<h2 class="laminarflow-h2" id="laminarflow-off-title">' . esc_html__( 'Take a page off your site', 'laminarflow' ) . '</h2>';
 		self::para( __( 'It becomes a draft; put it back here whenever you want. Not your home page, blog, privacy policy or shop pages.', 'laminarflow' ) );
+		if ( '' !== $search && $pages ) {
+			/* translators: %s: the words typed to find a page by its title. */
+			self::para( sprintf( __( 'Pages with “%s” in their title:', 'laminarflow' ), $search ) );
+		}
 		if ( $pages ) {
 			echo '<form class="laminarflow-fix laminarflow-form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 			echo '<input type="hidden" name="action" value="laminarflow_fix"><input type="hidden" name="fix" value="off">';
@@ -139,8 +148,25 @@ final class View {
 				echo '<option value="' . esc_attr( 'p' . $page_id ) . '"' . selected( $id, $page_id, false ) . '>' . esc_html( $title ) . '</option>';
 			}
 			echo '</select> <button type="submit" class="button">' . esc_html__( 'Take it off', 'laminarflow' ) . '</button></p></form>';
+		} elseif ( '' !== $search ) {
+			/* translators: %s: the words typed to find a page by its title. */
+			self::para( sprintf( __( 'No page you may take off here has “%s” in its title.', 'laminarflow' ), $search ), 'laminarflow-muted' );
 		} else {
 			self::para( __( 'There is no page you may take off here.', 'laminarflow' ), 'laminarflow-muted' );
+		}
+		if ( $choice['more'] || '' !== $search ) {
+			if ( $choice['more'] ) {
+				self::para(
+					'' !== $search
+						? __( 'More pages have these words in their title than this list shows: type more of the title.', 'laminarflow' )
+						: __( 'Your site has more pages than this list shows: it holds the first ones by title. Find another one by its title.', 'laminarflow' ),
+					'laminarflow-muted'
+				);
+			}
+			echo '<form class="laminarflow-form laminarflow-off-find" method="get" action="' . esc_url( admin_url( 'admin.php' ) . '#laminarflow-off' ) . '">';
+			echo '<input type="hidden" name="page" value="' . esc_attr( Admin::SLUG ) . '">';
+			echo '<p><label for="laminarflow-off-find">' . esc_html__( 'Title of the page', 'laminarflow' ) . '</label> <input type="search" class="regular-text" id="laminarflow-off-find" name="off_title" value="' . esc_attr( $search ) . '"> ';
+			echo '<button type="submit" class="button">' . esc_html__( 'Find the page', 'laminarflow' ) . '</button></p></form>';
 		}
 		self::para( __( 'A post: use Take it off on its row in Posts.', 'laminarflow' ), 'laminarflow-muted' );
 		if ( $off ) {

@@ -37,6 +37,17 @@ final class Checkup {
 	const BATCH = 20;
 
 	/**
+	 * The bytes of a run or of a result, written as JSON, above which it is kept in parts (keep()): an option each, so
+	 * that no write to the database is larger than one part.
+	 */
+	const WHOLE_BYTES = 150000;
+
+	/**
+	 * The bytes of a part.
+	 */
+	const PART_BYTES = 150000;
+
+	/**
 	 * The seconds the read of a page of the site is given, its redirects included.
 	 */
 	const FOOTER_TIMEOUT = 10;
@@ -97,13 +108,14 @@ final class Checkup {
 	 * @return array|null
 	 */
 	public static function result() {
-		$result = get_option( self::RESULT_OPTION );
+		$result = self::kept( self::RESULT_OPTION );
 
 		return is_array( $result ) && isset( $result['findings'] ) && is_array( $result['findings'] ) ? $result : null;
 	}
 
 	/**
-	 * The check under way, or null.
+	 * The check under way, or null: how many posts it read and how many there are. Its lists are read by step() only (a
+	 * large run is kept in parts, and this is what its own option holds then).
 	 *
 	 * @return array|null
 	 */
@@ -113,10 +125,203 @@ final class Checkup {
 		return is_array( $run ) && isset( $run['total'], $run['checked'] ) ? $run : null;
 	}
 
+	// ------------------------------------------------------------------------------------------------- kept in parts
+
+	/**
+	 * Keeps a run or a result: whole in its option while its JSON is WHOLE_BYTES at most, as before; above that, cut in
+	 * parts of PART_BYTES, an option each, the option itself holding only how many there are (and $head). On a large
+	 * site a single option reached megabytes, and a database refuses a write larger than its limit (MySQL's
+	 * max_allowed_packet) without a word. The parts go to the other of two sets, and the option names the new set last:
+	 * what was kept stays whole until then.
+	 *
+	 * @param string $option The option.
+	 * @param array  $value  The run or the result.
+	 * @param array  $head   What the option holds beside the parts' count, for a reader that needs no part.
+	 * @return bool Whether it is stored.
+	 */
+	private static function keep( $option, array $value, array $head = array() ) {
+		$json = wp_json_encode( $value );
+		// The set in use as the database names it now, whatever this request read before.
+		wp_cache_delete( $option, 'options' );
+		$now = get_option( $option );
+		$set = is_array( $now ) && isset( $now['in_parts'], $now['set'] ) ? (string) $now['set'] : '';
+		// Whole, as before, also for what cannot be written as JSON.
+		if ( ! is_string( $json ) || strlen( $json ) <= self::WHOLE_BYTES ) {
+			if ( ! self::write( $option, $value ) ) {
+				return false;
+			}
+			if ( '' !== $set ) {
+				self::drop( $option, 'a', 0 );
+				self::drop( $option, 'b', 0 );
+			}
+
+			return true;
+		}
+		$next  = 'a' === $set ? 'b' : 'a';
+		$parts = str_split( $json, self::PART_BYTES );
+		foreach ( $parts as $index => $part ) {
+			if ( ! self::write( self::part( $option, $next, $index ), array( 'json' => $part ) ) ) {
+				return false;
+			}
+		}
+		$head = array_merge(
+			$head,
+			array(
+				'in_parts' => count( $parts ),
+				'set'      => $next,
+				'bytes'    => strlen( $json ),
+			)
+		);
+		if ( ! self::write( $option, $head ) ) {
+			return false;
+		}
+		// What a longer save of this set left, then the set before.
+		self::drop( $option, $next, count( $parts ) );
+		self::drop( $option, 'a' === $next ? 'b' : 'a', 0 );
+
+		return true;
+	}
+
+	/**
+	 * A run or a result as keep() stored it: whole in its option, or put together from its parts. Null when there is
+	 * none, or when its parts cannot be read.
+	 *
+	 * @param string $option The option.
+	 * @param bool   $fresh  Whether to read past what this request read before: another request may have saved since.
+	 * @return array|null
+	 */
+	private static function kept( $option, $fresh = false ) {
+		// Twice at most: a save between the read of the option and the read of its parts replaces them.
+		for ( $tries = 0; $tries < 2; $tries++ ) {
+			$past = $fresh || $tries > 0;
+			if ( $past ) {
+				wp_cache_delete( $option, 'options' );
+				wp_cache_delete( 'notoptions', 'options' );
+			}
+			$head = get_option( $option );
+			if ( ! is_array( $head ) ) {
+				return null;
+			}
+			if ( ! isset( $head['in_parts'], $head['set'], $head['bytes'] ) ) {
+				return $head;
+			}
+			$json = '';
+			for ( $index = 0; $index < (int) $head['in_parts']; $index++ ) {
+				$name = self::part( $option, (string) $head['set'], $index );
+				if ( $past ) {
+					wp_cache_delete( $name, 'options' );
+				}
+				$part = get_option( $name );
+				if ( ! is_array( $part ) || ! isset( $part['json'] ) || ! is_string( $part['json'] ) ) {
+					$json = null;
+					break;
+				}
+				$json .= $part['json'];
+			}
+			$value = is_string( $json ) && strlen( $json ) === (int) $head['bytes'] ? json_decode( $json, true ) : null;
+			if ( is_array( $value ) ) {
+				return $value;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Deletes a run or a result with its parts.
+	 *
+	 * @param string $option The option.
+	 * @return void
+	 */
+	public static function forget( $option ) {
+		delete_option( $option );
+		self::drop( $option, 'a', 0 );
+		self::drop( $option, 'b', 0 );
+	}
+
+	/**
+	 * The option of a part.
+	 *
+	 * @param string $option The option of the run or of the result.
+	 * @param string $set    The set, "a" or "b".
+	 * @param int    $index  The part, from 0.
+	 * @return string
+	 */
+	private static function part( $option, $set, $index ) {
+		return $option . '_' . ( 'b' === $set ? 'b' : 'a' ) . (int) $index;
+	}
+
+	/**
+	 * Deletes the parts of a set from one on, as many as there are in a row, the last one first: what a request that
+	 * ends halfway leaves is still a row from the first part, which the next call finds.
+	 *
+	 * @param string $option The option of the run or of the result.
+	 * @param string $set    The set.
+	 * @param int    $from   The first part to delete.
+	 * @return void
+	 */
+	private static function drop( $option, $set, $from ) {
+		wp_cache_delete( 'notoptions', 'options' );
+		$end = (int) $from;
+		while ( false !== get_option( self::part( $option, $set, $end ) ) ) {
+			++$end;
+		}
+		for ( $index = $end - 1; $index >= (int) $from; $index-- ) {
+			delete_option( self::part( $option, $set, $index ) );
+		}
+	}
+
+	/**
+	 * Stores an option and tells whether the database holds it. update_option() answers false for a write the
+	 * database refused and for a value that is the stored one already: the option is read again to tell them apart.
+	 *
+	 * @param string $option The option.
+	 * @param array  $value  Its value.
+	 * @return bool
+	 */
+	private static function write( $option, array $value ) {
+		if ( update_option( $option, $value, false ) ) {
+			return true;
+		}
+		wp_cache_delete( $option, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+
+		return get_option( $option ) === $value;
+	}
+
+	/**
+	 * Stores the run where it stands.
+	 *
+	 * @param array $run The run.
+	 * @return bool Whether it is stored.
+	 */
+	private static function keep_run( array $run ) {
+		return self::keep(
+			self::RUN_OPTION,
+			$run,
+			array(
+				'total'   => (int) $run['total'],
+				'checked' => (int) $run['checked'],
+			)
+		);
+	}
+
+	/**
+	 * What the page says when the run or its result could not be stored.
+	 *
+	 * @param bool $script Whether the page's script shows it (the page reloaded continues the check by itself).
+	 * @return string
+	 */
+	public static function unsaved_words( $script ) {
+		$said = __( 'The check-up stopped: WordPress could not save its progress in the database. Nothing on your site was changed.', 'laminarflow' );
+
+		return $said . ' ' . ( $script ? __( 'Reload the page to try again.', 'laminarflow' ) : __( 'Use the button of the quick check to try again.', 'laminarflow' ) );
+	}
+
 	/**
 	 * Starts a check, in place of one under way.
 	 *
-	 * @return array The run.
+	 * @return array|null The run, or null when it could not be stored.
 	 */
 	public static function start() {
 		$counts = 0;
@@ -131,7 +336,9 @@ final class Checkup {
 			'started'     => time(),
 			'total'       => $counts,
 			'checked'     => 0,
-			'paged'       => 1,
+			// The last ID read, and how many published posts were at or under it (next_posts()).
+			'after'       => 0,
+			'at'          => 0,
 			'items_done'  => false,
 			'seo'         => array(
 				'plugin'   => $seo['plugin'],
@@ -161,19 +368,26 @@ final class Checkup {
 				'items' => array(),
 			),
 		);
-		update_option( self::RUN_OPTION, $run, false );
+		// Parts a save that ended halfway left are not this run's.
+		self::drop( self::RUN_OPTION, 'a', 0 );
+		self::drop( self::RUN_OPTION, 'b', 0 );
 
-		return $run;
+		return self::keep_run( $run ) ? $run : null;
 	}
 
 	/**
-	 * Works on the check under way for about $seconds, one batch at least, then saves where it stands. The last batch
-	 * ends the check.
+	 * Works on the check under way for about $seconds, then saves where it stands: batch after batch, one batch at
+	 * least unless a page of the site is to be opened. Such a page (the one opened per kind of template, the home
+	 * page) is opened only while the step's time is not over, except for the first post of a request, and the run is
+	 * saved before and after each: a request that takes too long for the server loses one page at most, and the next
+	 * step does not open that page again. The home page and the site's settings are read once every post is, in a step
+	 * of their own when the time is over.
 	 *
 	 * @param float $seconds How long to work.
-	 * @return array{done: bool, checked: int, total: int}
+	 * @param bool  $must    Whether one post at least is read whatever the time: the first step of a request.
+	 * @return array{done: bool, checked: int, total: int, failed?: bool} "failed": the run could not be stored.
 	 */
-	public static function step( $seconds = 4.0 ) {
+	public static function step( $seconds = 4.0, $must = true ) {
 		$run = self::run();
 		if ( ! $run ) {
 			return array(
@@ -186,37 +400,76 @@ final class Checkup {
 			return self::progress( $run, false );
 		}
 		// The run as the request that held the lock before left it.
-		wp_cache_delete( self::RUN_OPTION, 'options' );
-		$run = self::run();
-		if ( ! $run ) {
+		$run = self::kept( self::RUN_OPTION, true );
+		if ( ! is_array( $run ) || ! isset( $run['total'], $run['checked'] ) ) {
+			// Ended by another request meanwhile. Or kept in parts that can no longer be read: that run is dropped.
+			$lost = false !== get_option( self::RUN_OPTION );
+			if ( $lost ) {
+				self::forget( self::RUN_OPTION );
+			}
 			self::unlock();
-
-			return array(
+			$none = array(
 				'done'    => true,
 				'checked' => 0,
 				'total'   => 0,
 			);
+
+			return $lost ? self::unsaved( $none ) : $none;
+		}
+		// A run of a version that read the posts page after page, without the last ID read, starts again.
+		if ( ! isset( $run['after'], $run['at'] ) ) {
+			$run = self::start();
+			if ( ! $run ) {
+				self::unlock();
+
+				return self::unsaved(
+					array(
+						'checked' => 0,
+						'total'   => 0,
+					)
+				);
+			}
+		}
+		// A request ended while it waited for a page of the site (open_page() notes it first): as for a page that does
+		// not answer, no other is opened.
+		if ( isset( $run['opening'] ) ) {
+			unset( $run['opening'] );
+			$run['headings_unread'] = true;
 		}
 
 		$until = microtime( true ) + $seconds;
-		while ( ! $run['items_done'] ) {
-			$posts = get_posts(
-				array(
-					'post_type'      => self::content_types(),
-					'post_status'    => 'publish',
-					'orderby'        => 'ID',
-					'order'          => 'ASC',
-					'posts_per_page' => self::BATCH,
-					'paged'          => $run['paged'],
-					'no_found_rows'  => true,
-				)
-			);
-			foreach ( $posts as $post ) {
-				self::check_post( $post, $run );
+		$read  = 0;
+		$stop  = false;
+		while ( ! $run['items_done'] && ! $stop ) {
+			list( $posts, $more ) = self::next_posts( $run );
+			if ( ! $posts && $more ) {
+				// The list of posts keeps changing: the next step asks again.
+				break;
 			}
-			$run['checked'] += count( $posts );
-			++$run['paged'];
-			if ( count( $posts ) < self::BATCH ) {
+			foreach ( $posts as $post ) {
+				$kind = self::kind_to_open( $post, $run );
+				if ( '' !== $kind ) {
+					// No page is opened once the step's time is over: the next step opens it.
+					if ( microtime( true ) >= $until && ( $read > 0 || ! $must ) ) {
+						$stop = true;
+						break;
+					}
+					if ( ! self::open_page( $post, $kind, $run ) ) {
+						self::unlock();
+
+						return self::unsaved( $run );
+					}
+				}
+				self::check_post( $post, $run );
+				++$run['checked'];
+				++$run['at'];
+				$run['after'] = (int) $post->ID;
+				++$read;
+			}
+			if ( $stop ) {
+				break;
+			}
+			if ( ! $more ) {
 				$run['items_done'] = true;
 			}
 			if ( microtime( true ) >= $until ) {
@@ -224,33 +477,94 @@ final class Checkup {
 			}
 		}
 
-		if ( $run['items_done'] ) {
-			self::finish( $run );
+		// The home page is one more page to open: in this step while its time is not over, else in the next one.
+		if ( $run['items_done'] && ( 0 === $read || microtime( true ) < $until ) ) {
+			$result = self::finish( $run );
 			self::unlock();
 
-			return self::progress( $run, true );
+			return null === $result ? self::unsaved( $run ) : self::progress( $run, true );
 		}
 
-		update_option( self::RUN_OPTION, $run, false );
+		$saved = self::keep_run( $run );
 		self::unlock();
 
-		return self::progress( $run, false );
+		return $saved ? self::progress( $run, false ) : self::unsaved( $run );
 	}
 
 	/**
-	 * Works on the check under way, batch after batch, until it ends or the time is over.
+	 * Works on the check under way, batch after batch, until it ends, the time is over or the run cannot be stored.
 	 *
 	 * @param float $seconds How long to work at most.
-	 * @return array{done: bool, checked: int, total: int}
+	 * @return array{done: bool, checked?: int, total?: int, failed?: bool}
 	 */
 	public static function run_for( $seconds ) {
 		$until    = microtime( true ) + $seconds;
 		$progress = array( 'done' => false );
-		while ( ! $progress['done'] && microtime( true ) < $until ) {
-			$progress = self::step( min( 4.0, max( 0.5, $until - microtime( true ) ) ) );
+		$first    = true;
+		while ( ! $progress['done'] && empty( $progress['failed'] ) && microtime( true ) < $until ) {
+			$progress = self::step( min( 4.0, max( 0.5, $until - microtime( true ) ) ), $first );
+			$first    = false;
 		}
 
 		return $progress;
+	}
+
+	/**
+	 * The next published posts, pages and products above the last ID read, BATCH at most, by ID, and whether there may
+	 * be more after them. They are asked by their position, as WordPress pages a list, and the answer is checked
+	 * against the last ID read: the post before them must be one already read. A post published or taken off the site
+	 * during the check moves the positions: the place is looked for again, so that no post is skipped or read twice.
+	 *
+	 * @param array $run The run: "after", the last ID read, and "at", how many posts were at or under it (set here).
+	 * @return array{0: \WP_Post[], 1: bool}
+	 */
+	private static function next_posts( array &$run ) {
+		$after = (int) $run['after'];
+		for ( $tries = 0; $tries < 200; $tries++ ) {
+			$from  = max( 0, (int) $run['at'] - 1 );
+			$posts = get_posts(
+				array(
+					'post_type'      => self::content_types(),
+					'post_status'    => 'publish',
+					'orderby'        => 'ID',
+					'order'          => 'ASC',
+					'posts_per_page' => self::BATCH + 1,
+					'offset'         => $from,
+					'no_found_rows'  => true,
+				)
+			);
+			$next  = array();
+			foreach ( $posts as $post ) {
+				if ( (int) $post->ID > $after ) {
+					$next[] = $post;
+				}
+			}
+			if ( $from > 0 && count( $next ) === count( $posts ) ) {
+				// The post before them is not one already read: posts under the last ID left the list. Further back.
+				$run['at'] = max( 0, $from - self::BATCH + 1 );
+				continue;
+			}
+			if ( ! $next && count( $posts ) > self::BATCH ) {
+				// All of them were read already: posts under the last ID joined the list. Further on.
+				$run['at'] = $from + count( $posts );
+				continue;
+			}
+			$run['at'] = $from + count( $posts ) - count( $next );
+
+			return array( array_slice( $next, 0, self::BATCH ), count( $posts ) > self::BATCH );
+		}
+
+		return array( array(), true );
+	}
+
+	/**
+	 * What step() answers when the run or its result could not be stored.
+	 *
+	 * @param array $run The run.
+	 * @return array{done: bool, checked: int, total: int, failed: bool}
+	 */
+	private static function unsaved( array $run ) {
+		return array_merge( self::progress( $run, false ), array( 'failed' => true ) );
 	}
 
 	/**
@@ -326,7 +640,8 @@ final class Checkup {
 
 	/**
 	 * Notes a post or page without a main heading (H1): its content has none and the theme shows none on the first such
-	 * post of its template, which is opened as a visitor opens it. No other post is opened once one did not answer.
+	 * post of its template, which step() opened as a visitor opens it (open_page()). No other post is opened once one
+	 * did not answer.
 	 *
 	 * @param \WP_Post $post    The post.
 	 * @param string   $content Its content.
@@ -334,21 +649,73 @@ final class Checkup {
 	 * @return void
 	 */
 	private static function check_heading( \WP_Post $post, $content, array &$run ) {
-		if ( false !== stripos( $content, '<h1' ) || '' !== $post->post_password ) {
-			return;
-		}
-		$kind = $post->post_type . '|' . (string) get_page_template_slug( $post ) . '|' . ( (int) get_option( 'page_on_front' ) === $post->ID && 'page' === get_option( 'show_on_front' ) ? 'front' : '' );
-		if ( ! isset( $run['templates'][ $kind ] ) && empty( $run['headings_unread'] ) ) {
-			$shown = self::shows_heading( $post );
-			if ( null === $shown ) {
-				$run['headings_unread'] = true;
-			} else {
-				$run['templates'][ $kind ] = $shown ? 'yes' : 'no';
-			}
-		}
-		if ( isset( $run['templates'][ $kind ] ) && 'no' === $run['templates'][ $kind ] ) {
+		$kind = self::heading_kind( $post );
+		if ( '' !== $kind && isset( $run['templates'][ $kind ] ) && 'no' === $run['templates'][ $kind ] ) {
 			self::add( $run['headings'], self::item_of( $post, array( 'h2' => Fixes::heading_in( $content ) !== $content ) ) );
 		}
+	}
+
+	/**
+	 * The kind of template of a post whose main heading (H1) only its page can show: its type, its template and
+	 * whether it is the front page. An empty string for a post whose content has a main heading, or that asks for a
+	 * password.
+	 *
+	 * @param \WP_Post $post The post.
+	 * @return string
+	 */
+	private static function heading_kind( \WP_Post $post ) {
+		if ( false !== stripos( (string) $post->post_content, '<h1' ) || '' !== $post->post_password ) {
+			return '';
+		}
+
+		return $post->post_type . '|' . (string) get_page_template_slug( $post ) . '|' . ( (int) get_option( 'page_on_front' ) === $post->ID && 'page' === get_option( 'show_on_front' ) ? 'front' : '' );
+	}
+
+	/**
+	 * The kind of template for which the page of this post is to be opened, or an empty string: check_post() looks at
+	 * its main heading (not a product, a shop page or a post of a page builder), no post of its kind was opened in this
+	 * run, and no page failed to answer.
+	 *
+	 * @param \WP_Post $post The post.
+	 * @param array    $run  The run.
+	 * @return string
+	 */
+	private static function kind_to_open( \WP_Post $post, array $run ) {
+		if ( ! empty( $run['headings_unread'] ) || 'product' === $post->post_type ) {
+			return '';
+		}
+		$kind = self::heading_kind( $post );
+		if ( '' === $kind || isset( $run['templates'][ $kind ] ) ) {
+			return '';
+		}
+
+		return self::is_shop_page( $post ) || '' !== Fixes::builder_of( $post->ID ) ? '' : $kind;
+	}
+
+	/**
+	 * Opens the page of a post, the first of its kind of template, and notes whether it shows a main heading. The run
+	 * is stored before, with a note of the page about to be opened, and after: when the request ends while it waits
+	 * for the page, the next step finds the note (step()).
+	 *
+	 * @param \WP_Post $post The post.
+	 * @param string   $kind Its kind of template.
+	 * @param array    $run  The run, added to.
+	 * @return bool Whether the run is stored.
+	 */
+	private static function open_page( \WP_Post $post, $kind, array &$run ) {
+		$run['opening'] = $kind;
+		if ( ! self::keep_run( $run ) ) {
+			return false;
+		}
+		$shown = self::shows_heading( $post );
+		unset( $run['opening'] );
+		if ( null === $shown ) {
+			$run['headings_unread'] = true;
+		} else {
+			$run['templates'][ $kind ] = $shown ? 'yes' : 'no';
+		}
+
+		return self::keep_run( $run );
 	}
 
 	/**
@@ -854,8 +1221,7 @@ final class Checkup {
 	 * @return void
 	 */
 	public static function resolve_copyright_place( $kind, $id ) {
-		wp_cache_delete( self::RESULT_OPTION, 'options' );
-		$result = self::result();
+		$result = self::fresh_result();
 		if ( ! $result ) {
 			return;
 		}
@@ -875,7 +1241,18 @@ final class Checkup {
 			}
 			break;
 		}
-		update_option( self::RESULT_OPTION, self::ordered( $result ), false );
+		self::keep( self::RESULT_OPTION, self::ordered( $result ) );
+	}
+
+	/**
+	 * The last result as it is stored now, past what this request read before: another request may have changed it.
+	 *
+	 * @return array|null
+	 */
+	private static function fresh_result() {
+		$result = self::kept( self::RESULT_OPTION, true );
+
+		return is_array( $result ) && isset( $result['findings'] ) && is_array( $result['findings'] ) ? $result : null;
 	}
 
 	/**
@@ -896,7 +1273,7 @@ final class Checkup {
 	 * Reads the site's settings, its home page and the theme's places, keeps the result and ends the run.
 	 *
 	 * @param array $run The run.
-	 * @return array The result.
+	 * @return array|null The result, or null when the run or the result could not be stored: the run stays.
 	 */
 	private static function finish( array $run ) {
 		$now      = time();
@@ -912,7 +1289,10 @@ final class Checkup {
 			$findings[] = self::finding( 'search_engines_off', self::HIGH, 1 );
 		}
 
-		$footer = self::read_footer();
+		$footer = self::footer_of( $run );
+		if ( null === $footer ) {
+			return null;
+		}
 		// In January, the year before is not late.
 		$expected = (int) gmdate( 'Y', $now ) - ( 1 === (int) gmdate( 'n', $now ) ? 1 : 0 );
 		if ( $footer['year'] && $footer['year'] < $expected ) {
@@ -1009,10 +1389,40 @@ final class Checkup {
 		}
 		$result = self::ordered( $result );
 
-		update_option( self::RESULT_OPTION, $result, false );
-		delete_option( self::RUN_OPTION );
+		if ( ! self::keep( self::RESULT_OPTION, $result ) ) {
+			return null;
+		}
+		self::forget( self::RUN_OPTION );
 
 		return $result;
+	}
+
+	/**
+	 * The home page as read for this run (read_footer()), opened once: what it gave is kept with the run, and the run
+	 * is stored before the page is opened, with a note, and after. A request that ended while it waited for the home
+	 * page left the note: the page is not opened again, and is said not to have answered in time.
+	 *
+	 * @param array $run The run, added to.
+	 * @return array{year: int|null, read: string, described: bool}|null Null when the run could not be stored.
+	 */
+	private static function footer_of( array &$run ) {
+		if ( isset( $run['footer'] ) && is_array( $run['footer'] ) ) {
+			return $run['footer'];
+		}
+		if ( ! empty( $run['finishing'] ) ) {
+			return array(
+				'year'      => null,
+				'read'      => __( 'no answer in time', 'laminarflow' ),
+				'described' => false,
+			);
+		}
+		$run['finishing'] = true;
+		if ( ! self::keep_run( $run ) ) {
+			return null;
+		}
+		$run['footer'] = self::read_footer();
+
+		return self::keep_run( $run ) ? $run['footer'] : null;
 	}
 
 	/**
@@ -1239,8 +1649,7 @@ final class Checkup {
 	 */
 	public static function resolve_item( $type, $key, array $known = array() ) {
 		// The stored list, not the one this request cached: another request may have changed it.
-		wp_cache_delete( self::RESULT_OPTION, 'options' );
-		$result = self::result();
+		$result = self::fresh_result();
 		if ( ! $result ) {
 			return null;
 		}
@@ -1275,7 +1684,7 @@ final class Checkup {
 		}
 
 		$result = self::ordered( array_merge( $result, $known ) );
-		update_option( self::RESULT_OPTION, $result, false );
+		self::keep( self::RESULT_OPTION, $result );
 
 		return $result;
 	}

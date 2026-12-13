@@ -1532,6 +1532,16 @@
 		grid-column: 2;
 		margin: 0;
 	}
+
+	/* Two fixes in one item (a dead link: Remove the link, keep its words, then another address): the first on the
+	   item's first row, the second under it, never one over the other */
+	.laminarflow .laminarflow-item:has(> .laminarflow-fix ~ .laminarflow-fix) > .laminarflow-fix {
+		grid-row: 1;
+	}
+
+	.laminarflow .laminarflow-item:has(> .laminarflow-fix ~ .laminarflow-fix) > .laminarflow-fix ~ .laminarflow-fix {
+		grid-row: 2 / span 2;
+	}
 }
 
 /* Narrower: the nodes one under the other, the streamlines hidden */
