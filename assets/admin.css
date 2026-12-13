@@ -1,0 +1,1689 @@
+/*
+ * The LaminarFlow page and dashboard widget: WordPress's own fonts, buttons, fields and notices, with nodes on a dotted
+ * canvas. Red: a problem. Amber: something that needs you. Green: done. Blue: at work. The icons are drawn here.
+ */
+
+.laminarflow {
+	--laminarflow-ink: #1d2327;
+	--laminarflow-text: #3c434a;
+	--laminarflow-text-2: #50575e;
+	--laminarflow-muted: #646970;
+	--laminarflow-border: #dcdcde;
+	--laminarflow-border-strong: #c3c4c7;
+	--laminarflow-soft: #f0f0f1;
+	--laminarflow-canvas: #f6f7f7;
+	--laminarflow-red: #d63638;
+	--laminarflow-red-text: #b32d2e;
+	--laminarflow-red-tint: #fcf0f1;
+	--laminarflow-amber: #dba617;
+	--laminarflow-amber-text: #996800;
+	--laminarflow-amber-tint: #fcf9e8;
+	--laminarflow-green: #00a32a;
+	--laminarflow-green-text: #007017;
+	--laminarflow-green-tint: #edfaef;
+	--laminarflow-blue: var(--wp-admin-theme-color, #2271b1);
+	--laminarflow-blue-text: #2271b1;
+	--laminarflow-blue-tint: #f0f6fc;
+	--laminarflow-focus: var(--wp-admin-theme-color, #2271b1);
+	--laminarflow-shadow: 0 1px 2px rgba(29, 35, 39, 0.05), 0 6px 16px -6px rgba(29, 35, 39, 0.08);
+	max-width: 1200px;
+	color: var(--laminarflow-text);
+}
+
+.laminarflow p {
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.laminarflow .laminarflow-muted {
+	color: var(--laminarflow-muted);
+}
+
+/* The title, with LaminarFlow's mark */
+
+.laminarflow .laminarflow-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 8px;
+	color: var(--laminarflow-ink);
+}
+
+.laminarflow .laminarflow-title::before {
+	flex: none;
+	width: 28px;
+	height: 28px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%233b4cf5' d='M3.78 4.45V16.25A12.32 12.32 0 0 0 16.1 28.57H18.37V26.57H16.1A10.32 10.32 0 0 1 5.78 16.25V4.45A1 1 0 0 0 3.78 4.45Z'/%3E%3Cpath fill='%231d8cf0' d='M6.32 4.45V16.25A9.78 9.78 0 0 0 16.1 26.03H17.51V24.03H16.1A7.78 7.78 0 0 1 8.32 16.25V4.45A1 1 0 0 0 6.32 4.45Z'/%3E%3Cpath fill='%2308b5c8' d='M8.88 4.45V16.25A7.22 7.22 0 0 0 16.1 23.47H17.51V21.47H16.1A5.22 5.22 0 0 1 10.88 16.25V4.45A1 1 0 0 0 8.88 4.45Z'/%3E%3Cpath fill='%2314c79a' d='M11.42 4.45V16.25A4.68 4.68 0 0 0 16.1 20.93H18.37V18.93H16.1A2.68 2.68 0 0 1 13.42 16.25V4.45A1 1 0 0 0 11.42 4.45Z'/%3E%3Ccircle fill='%2314c79a' cx='22.5' cy='23.75' r='4.2'/%3E%3C/svg%3E") center / contain no-repeat;
+	content: "";
+}
+
+.laminarflow .laminarflow-notice {
+	margin: 12px 0 0;
+}
+
+.laminarflow .laminarflow-notice p {
+	font-size: 13px;
+}
+
+/* Icons: one drawing each, painted in the colour of where they stand */
+
+.laminarflow .laminarflow-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 8px;
+	background: var(--laminarflow-blue-tint);
+	color: var(--laminarflow-blue-text);
+}
+
+.laminarflow .laminarflow-icon::before,
+.laminarflow .laminarflow-glyph::before {
+	display: block;
+	width: 16px;
+	height: 16px;
+	background: currentColor;
+	content: "";
+	-webkit-mask: var(--laminarflow-i) center / contain no-repeat;
+	mask: var(--laminarflow-i) center / contain no-repeat;
+}
+
+.laminarflow .laminarflow-glyph {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	vertical-align: -3px;
+}
+
+.laminarflow .laminarflow-glyph::before {
+	width: 15px;
+	height: 15px;
+}
+
+.laminarflow .laminarflow-i-question { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7'/%3E%3Cpath d='M12 17.2v.1'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-inbox { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h5l1.5 2.5h5L16 13h5'/%3E%3Cpath d='M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-sparkle { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z'/%3E%3Cpath d='M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-person { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.5'/%3E%3Cpath d='M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-alert { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 4.2 2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9.5v4'/%3E%3Cpath d='M12 17v.1'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-check { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-refresh { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 0-14.6-4.4L4 8.5'/%3E%3Cpath d='M4 4v4.5h4.5'/%3E%3Cpath d='M4 13a8 8 0 0 0 14.6 4.4l1.4-1.9'/%3E%3Cpath d='M20 20v-4.5h-4.5'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-mail { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3.5 7 8.5 6 8.5-6'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-pause { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.5' y='5' width='3.5' height='14' rx='1'/%3E%3Crect x='14' y='5' width='3.5' height='14' rx='1'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-link { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13.5a4 4 0 0 0 5.7.3l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.3 1.3'/%3E%3Cpath d='M14 10.5a4 4 0 0 0-5.7-.3L5.5 13a4 4 0 0 0 5.7 5.7l1.3-1.3'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-unlink { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13.5a4 4 0 0 0 5.7.3l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.3 1.3'/%3E%3Cpath d='M14 10.5a4 4 0 0 0-5.7-.3L5.5 13a4 4 0 0 0 5.7 5.7l1.3-1.3'/%3E%3Cpath d='M3.5 3.5l17 17'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-search { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4.4-4.4'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-clock { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-external { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16 16 8'/%3E%3Cpath d='M9.5 8H16v6.5'/%3E%3C/svg%3E"); }
+.laminarflow .laminarflow-i-back { --laminarflow-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5'/%3E%3Cpath d='m11 6-6 6 6 6'/%3E%3C/svg%3E"); }
+
+.laminarflow .laminarflow-icon.laminarflow-tone-amber,
+.laminarflow .laminarflow-node-amber > .laminarflow-node-label .laminarflow-icon {
+	background: var(--laminarflow-amber-tint);
+	color: var(--laminarflow-amber-text);
+}
+
+.laminarflow .laminarflow-icon.laminarflow-tone-red,
+.laminarflow .laminarflow-node-red > .laminarflow-node-label .laminarflow-icon {
+	background: var(--laminarflow-red-tint);
+	color: var(--laminarflow-red-text);
+}
+
+.laminarflow .laminarflow-icon.laminarflow-tone-green,
+.laminarflow .laminarflow-node-green > .laminarflow-node-label .laminarflow-icon {
+	background: var(--laminarflow-green-tint);
+	color: var(--laminarflow-green-text);
+}
+
+/* Visible focus on every control of the page */
+
+.laminarflow a:focus-visible,
+.laminarflow button:focus-visible,
+.laminarflow summary:focus-visible,
+.laminarflow input:focus-visible {
+	outline: 2px solid var(--laminarflow-focus);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* The score: a ring in the colour of its band, the number inside */
+
+.laminarflow .laminarflow-score {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 52px;
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.laminarflow .laminarflow-ring {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	transform: rotate(-90deg);
+}
+
+.laminarflow .laminarflow-ring circle {
+	fill: none;
+	stroke-width: 4;
+}
+
+.laminarflow .laminarflow-ring-track {
+	stroke: #e8e8e9;
+}
+
+.laminarflow .laminarflow-ring-value {
+	stroke: var(--laminarflow-muted);
+	stroke-linecap: round;
+}
+
+.laminarflow .laminarflow-tone-green .laminarflow-ring-value {
+	stroke: var(--laminarflow-green);
+}
+
+.laminarflow .laminarflow-tone-amber .laminarflow-ring-value {
+	stroke: var(--laminarflow-amber);
+}
+
+.laminarflow .laminarflow-tone-red .laminarflow-ring-value {
+	stroke: var(--laminarflow-red);
+}
+
+.laminarflow .laminarflow-score-number {
+	position: relative;
+	color: var(--laminarflow-ink);
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.laminarflow .laminarflow-tone-green .laminarflow-score-number {
+	color: var(--laminarflow-green-text);
+}
+
+.laminarflow .laminarflow-tone-amber .laminarflow-score-number {
+	color: var(--laminarflow-amber-text);
+}
+
+.laminarflow .laminarflow-tone-red .laminarflow-score-number {
+	color: var(--laminarflow-red-text);
+}
+
+/* LaminarFlow's score */
+
+.laminarflow .laminarflow-summary {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	column-gap: 14px;
+	margin: 14px 0 18px;
+}
+
+.laminarflow .laminarflow-summary > .laminarflow-score {
+	grid-row: 1 / span 4;
+	grid-column: 1;
+}
+
+.laminarflow .laminarflow-summary > :not(.laminarflow-score) {
+	grid-column: 2;
+	margin: 0;
+}
+
+.laminarflow .laminarflow-summary .laminarflow-summary-label {
+	margin: 0;
+	padding: 0;
+	color: var(--laminarflow-text-2);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.laminarflow .laminarflow-summary .laminarflow-grade {
+	color: var(--laminarflow-ink);
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.laminarflow .laminarflow-summary-notes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 8px;
+}
+
+.laminarflow .laminarflow-summary .laminarflow-node-note {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.laminarflow .laminarflow-summary .laminarflow-node-note:not(.laminarflow-muted) {
+	color: var(--laminarflow-text-2);
+}
+
+/* The canvas: the nodes on dots, LaminarFlow's streamlines between them (drawn by admin.js) */
+
+.laminarflow .laminarflow-canvas {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: 72px;
+	margin: 16px 0 28px;
+	padding: 28px;
+	border: 1px solid var(--laminarflow-border);
+	border-radius: 16px;
+	background-color: var(--laminarflow-canvas);
+	background-image: radial-gradient(circle, #c3c4c7 1px, transparent 1.4px);
+	background-position: 9px 9px;
+	background-size: 18px 18px;
+}
+
+.laminarflow .laminarflow-lines {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.laminarflow .laminarflow-lines path {
+	fill: none;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+}
+
+.laminarflow .laminarflow-lines circle {
+	fill: #3b4cf5;
+	stroke: #fff;
+	stroke-width: 2;
+}
+
+.laminarflow .laminarflow-side {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+	max-width: 500px;
+}
+
+/* A node */
+
+.laminarflow .laminarflow-node {
+	position: relative;
+	z-index: 1;
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: 560px;
+	padding: 20px 22px 22px;
+	border: 1px solid var(--laminarflow-border);
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: var(--laminarflow-shadow);
+}
+
+.laminarflow .laminarflow-side .laminarflow-node {
+	flex: none;
+	max-width: none;
+}
+
+.laminarflow .laminarflow-node-amber {
+	border-color: var(--laminarflow-amber);
+	box-shadow: 0 0 0 1px var(--laminarflow-amber), 0 0 0 5px rgba(219, 166, 23, 0.12), var(--laminarflow-shadow);
+}
+
+.laminarflow .laminarflow-node-red {
+	border-color: var(--laminarflow-red);
+	box-shadow: 0 0 0 1px var(--laminarflow-red), 0 0 0 5px rgba(214, 54, 56, 0.1), var(--laminarflow-shadow);
+}
+
+.laminarflow .laminarflow-node-green {
+	border-color: #68de7c;
+	box-shadow: 0 0 0 4px rgba(0, 163, 42, 0.08), var(--laminarflow-shadow);
+}
+
+.laminarflow .laminarflow-node-label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 14px;
+	padding: 0;
+	color: var(--laminarflow-text-2);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.laminarflow .laminarflow-node-value {
+	margin: 0;
+	color: var(--laminarflow-ink);
+	font-size: 21px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-wrap: balance;
+}
+
+.laminarflow .laminarflow-node .laminarflow-node-note {
+	margin: 8px 0 0;
+	color: var(--laminarflow-text);
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.laminarflow .laminarflow-node .laminarflow-node-note.laminarflow-muted {
+	color: var(--laminarflow-muted);
+	font-size: 13px;
+}
+
+.laminarflow .laminarflow-node-when {
+	font-weight: 600;
+}
+
+.laminarflow .laminarflow-node-red .laminarflow-node-when {
+	color: var(--laminarflow-red-text);
+}
+
+.laminarflow .laminarflow-node-why {
+	padding: 8px 12px;
+	border-radius: 8px;
+	background: var(--laminarflow-amber-tint);
+}
+
+.laminarflow .laminarflow-node-step {
+	padding: 10px 12px;
+	border-radius: 8px;
+	background: var(--laminarflow-amber-tint);
+}
+
+.laminarflow .laminarflow-actions:empty {
+	display: none;
+}
+
+.laminarflow .laminarflow-node .laminarflow-actions > .laminarflow-form {
+	margin: 0;
+}
+
+.laminarflow .laminarflow-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin: 18px 0 0;
+}
+
+/* Buttons wrap their words inside their card: 30 px high on one line, 40 px on a phone. */
+
+.wp-core-ui .laminarflow .button,
+.wp-core-ui .laminarflow-widget .button {
+	/* The words in the middle of the button, whatever its height. */
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 100%;
+	height: auto;
+	padding-top: 4px;
+	padding-bottom: 4px;
+	line-height: 20px;
+	white-space: normal;
+	overflow-wrap: break-word;
+	text-align: center;
+}
+
+/* The page's one primary button: a size above WordPress's default, still WordPress's own button */
+
+.wp-core-ui .laminarflow .laminarflow-actions .button-primary,
+.wp-core-ui .laminarflow .laminarflow-submit .button-primary {
+	min-height: 40px;
+	padding: 8px 18px;
+	font-size: 14px;
+	line-height: 22px;
+}
+
+.wp-core-ui .laminarflow .laminarflow-actions .button:not(.button-primary) {
+	min-height: 36px;
+	padding-top: 7px;
+	padding-bottom: 7px;
+	line-height: 20px;
+}
+
+/* The dashboard's box: its button the size of the box's others */
+
+.wp-core-ui .laminarflow-widget .laminarflow-submit .button-primary {
+	min-height: 30px;
+	padding: 4px 10px;
+	font-size: 13px;
+	line-height: 20px;
+}
+
+.laminarflow .laminarflow-inline {
+	display: inline;
+	margin: 0;
+}
+
+.laminarflow .laminarflow-progress progress {
+	width: 100%;
+	height: 8px;
+	margin-top: 12px;
+	accent-color: var(--laminarflow-blue);
+}
+
+/* Dots, in lists: one colour, one meaning */
+
+.laminarflow .laminarflow-dot {
+	display: inline-block;
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #a7aaad;
+}
+
+.laminarflow .laminarflow-dot-blue {
+	background: var(--laminarflow-blue);
+}
+
+.laminarflow .laminarflow-dot-amber {
+	background: var(--laminarflow-amber);
+}
+
+.laminarflow .laminarflow-dot-red {
+	background: var(--laminarflow-red);
+}
+
+.laminarflow .laminarflow-dot-green {
+	background: var(--laminarflow-green);
+}
+
+.laminarflow .laminarflow-dot-grey {
+	background: #a7aaad;
+}
+
+/* Tags */
+
+.laminarflow .laminarflow-tag {
+	display: inline-block;
+	padding: 2px 9px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.laminarflow .laminarflow-tag-amber {
+	background: var(--laminarflow-amber-tint);
+	color: var(--laminarflow-amber-text);
+}
+
+.laminarflow .laminarflow-tag-red {
+	background: var(--laminarflow-red-tint);
+	color: var(--laminarflow-red-text);
+}
+
+.laminarflow .laminarflow-count {
+	display: inline-block;
+	min-width: 20px;
+	padding: 0 6px;
+	border-radius: 999px;
+	background: var(--laminarflow-soft);
+	color: var(--laminarflow-text-2);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 20px;
+	text-align: center;
+}
+
+/* A count beside a heading on the page's own grey: a white pill */
+
+.laminarflow .laminarflow-h2 .laminarflow-count {
+	border: 1px solid var(--laminarflow-border);
+	background: #fff;
+}
+
+/* A fold of details: closed, one quiet line */
+
+.laminarflow .laminarflow-details {
+	max-width: 80ch;
+	margin: 10px 0 0;
+	color: var(--laminarflow-text-2);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.laminarflow .laminarflow-details > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 0;
+	color: var(--laminarflow-text-2);
+	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+}
+
+.laminarflow .laminarflow-details > summary::-webkit-details-marker {
+	display: none;
+}
+
+.laminarflow .laminarflow-details > summary::after {
+	width: 6px;
+	height: 6px;
+	margin: -3px 0 0 2px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(45deg);
+	content: "";
+}
+
+.laminarflow .laminarflow-details[open] > summary::after {
+	margin-top: 3px;
+	transform: rotate(225deg);
+}
+
+.laminarflow .laminarflow-details p {
+	margin: 6px 0 0;
+	font-size: 13px;
+}
+
+/* Then, Autopilot fixes: a quiet node beside the next step, its action a link */
+
+.laminarflow .laminarflow-fixes .laminarflow-node-note:first-of-type {
+	margin-top: 0;
+}
+
+.laminarflow .laminarflow-fixes-go {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 12px;
+	margin: 14px 0 0;
+}
+
+.laminarflow .laminarflow-fixes-go .laminarflow-muted {
+	font-size: 13px;
+}
+
+/* Autopilot can also fix: its issues, one row each, between its words and its button */
+
+.laminarflow .laminarflow-fixes .laminarflow-fixes-list {
+	margin: 12px -22px 0;
+	border-bottom: 1px solid var(--laminarflow-soft);
+}
+
+.laminarflow .laminarflow-fixes .laminarflow-fixes-list li {
+	padding-top: 10px;
+	padding-bottom: 10px;
+}
+
+.laminarflow .button .laminarflow-glyph,
+.laminarflow .button-link .laminarflow-glyph,
+.laminarflow a .laminarflow-glyph {
+	margin-left: 4px;
+}
+
+.laminarflow .button .laminarflow-glyph {
+	vertical-align: -2px;
+}
+
+/* Needs you: a node of rows, each with its way to LaminarFlow */
+
+.laminarflow .laminarflow-needs-list {
+	margin: 0 -22px -22px;
+	padding: 0;
+	border-top: 1px solid var(--laminarflow-soft);
+	list-style: none;
+}
+
+.laminarflow .laminarflow-needs-list li {
+	display: grid;
+	grid-template-columns: 8px minmax(0, 1fr);
+	align-items: baseline;
+	gap: 6px 12px;
+	margin: 0;
+	padding: 14px 22px;
+}
+
+.laminarflow .laminarflow-needs-list li + li {
+	border-top: 1px solid var(--laminarflow-soft);
+}
+
+.laminarflow .laminarflow-needs-list .laminarflow-dot {
+	position: relative;
+	top: -1px;
+}
+
+.laminarflow .laminarflow-needs-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.laminarflow .laminarflow-needs-title {
+	color: var(--laminarflow-ink);
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.45;
+}
+
+.laminarflow .laminarflow-needs-text .laminarflow-muted {
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.laminarflow .laminarflow-needs-acts {
+	display: flex;
+	flex-wrap: wrap;
+	grid-column: 2;
+	align-items: center;
+	gap: 6px 12px;
+}
+
+/* How the last connection ended: a banner above the canvas */
+
+.laminarflow .laminarflow-ended {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	margin: 16px 0 0;
+	padding: 16px 20px;
+	border: 1px solid #f3c7c8;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: inset 4px 0 0 var(--laminarflow-red);
+}
+
+.laminarflow .laminarflow-ended-chosen {
+	border-color: var(--laminarflow-border);
+	box-shadow: inset 4px 0 0 var(--laminarflow-border-strong);
+}
+
+.laminarflow .laminarflow-ended-chosen .laminarflow-icon {
+	background: var(--laminarflow-soft);
+	color: var(--laminarflow-text-2);
+}
+
+.laminarflow .laminarflow-ended p {
+	max-width: 90ch;
+	margin: 0;
+}
+
+.laminarflow .laminarflow-ended p + p {
+	margin-top: 6px;
+}
+
+.laminarflow .laminarflow-ended strong {
+	color: var(--laminarflow-ink);
+}
+
+/* The sections under the canvas */
+
+.laminarflow .laminarflow-h2 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 12px;
+	color: var(--laminarflow-ink);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.laminarflow .laminarflow-section {
+	margin: 0 0 28px;
+}
+
+/* Your LaminarFlow account */
+
+.laminarflow .laminarflow-account-card {
+	overflow: hidden;
+	border: 1px solid var(--laminarflow-border);
+	border-radius: 12px;
+	background: #fff;
+}
+
+.laminarflow .laminarflow-account-main {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 20px 32px;
+	padding: 20px 22px;
+}
+
+.laminarflow .laminarflow-account-who {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr);
+	align-items: center;
+	column-gap: 14px;
+	row-gap: 14px;
+}
+
+.laminarflow .laminarflow-avatar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: #eef0fe;
+	color: #3b4cf5;
+	font-size: 16px;
+	font-weight: 600;
+	text-transform: uppercase;
+}
+
+.laminarflow .laminarflow-avatar::before {
+	content: attr(data-initial);
+}
+
+.laminarflow .laminarflow-account-who p {
+	margin: 0;
+}
+
+.laminarflow .laminarflow-account-email {
+	color: var(--laminarflow-ink);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.laminarflow .laminarflow-account-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	grid-column: 2;
+	gap: 8px;
+}
+
+.laminarflow .laminarflow-plan {
+	align-self: start;
+	justify-self: start;
+	min-width: 260px;
+	max-width: 100%;
+	padding: 14px 18px;
+	border-radius: 10px;
+	background: var(--laminarflow-canvas);
+}
+
+.laminarflow .laminarflow-plan p {
+	margin: 0;
+}
+
+.laminarflow .laminarflow-plan-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	color: var(--laminarflow-text-2);
+	font-size: 13px;
+}
+
+.laminarflow .laminarflow-plan-badge {
+	display: inline-block;
+	padding: 2px 10px;
+	border: 1px solid #c5cbfb;
+	border-radius: 999px;
+	background: #eef0fe;
+	color: #2f3cc4;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.laminarflow .laminarflow-plan .laminarflow-plan-left {
+	margin-top: 8px;
+	color: var(--laminarflow-text);
+	font-size: 14px;
+}
+
+.laminarflow .laminarflow-plan-left strong {
+	margin-right: 2px;
+	color: var(--laminarflow-ink);
+	font-size: 22px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	vertical-align: -1px;
+}
+
+.laminarflow .laminarflow-account-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 24px;
+	padding: 12px 22px;
+	border-top: 1px solid var(--laminarflow-soft);
+	background: #fbfbfb;
+}
+
+.laminarflow .laminarflow-read {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	color: var(--laminarflow-muted);
+	font-size: 13px;
+}
+
+.laminarflow .laminarflow-read p {
+	margin: 0;
+	font-size: 13px;
+}
+
+/* A small square button with an icon and its name for screen readers (Refresh) */
+
+.laminarflow .button.laminarflow-icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	min-width: 32px;
+	height: 32px;
+	min-height: 32px;
+	padding: 0;
+	border-color: var(--laminarflow-border-strong);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--laminarflow-text-2);
+	line-height: 1;
+}
+
+.laminarflow .button.laminarflow-icon-button:hover {
+	border-color: var(--laminarflow-blue);
+	color: var(--laminarflow-blue);
+}
+
+.laminarflow .laminarflow-icon-button .laminarflow-glyph {
+	vertical-align: 0;
+}
+
+.laminarflow .laminarflow-danger {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+}
+
+.laminarflow .laminarflow-danger .laminarflow-button-delete {
+	border-color: var(--laminarflow-red-text);
+	color: var(--laminarflow-red-text);
+}
+
+.laminarflow .laminarflow-danger .laminarflow-button-delete:hover,
+.laminarflow .laminarflow-danger .laminarflow-button-delete:focus {
+	border-color: var(--laminarflow-red);
+	color: var(--laminarflow-red);
+}
+
+/* Disconnect asked inside the page: the red button opens its question and the button that does it */
+
+.laminarflow .laminarflow-disconnect > summary {
+	list-style: none;
+}
+
+.laminarflow .laminarflow-disconnect > summary::-webkit-details-marker {
+	display: none;
+}
+
+.laminarflow .laminarflow-disconnect[open] > summary {
+	display: none;
+}
+
+.laminarflow .laminarflow-disconnect-ask {
+	max-width: 520px;
+	padding: 12px 14px;
+	border: 1px solid var(--laminarflow-red-text);
+	border-radius: 10px;
+	background: #fff;
+}
+
+.laminarflow .laminarflow-disconnect-ask p {
+	margin: 0 0 10px;
+}
+
+/* What a call to action costs, under its button, always in sight (no tooltip) */
+
+.laminarflow .laminarflow-uses,
+.laminarflow-widget .laminarflow-uses {
+	margin: 6px 0 0;
+	color: var(--laminarflow-ink, #1d2327);
+	font-weight: 500;
+}
+
+/* The checks that could not run, apart from those that passed */
+
+.laminarflow .laminarflow-unchecked {
+	margin: 10px 0 0;
+	padding: 0 0 0 4px;
+}
+
+.laminarflow .laminarflow-unchecked li {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	margin: 6px 0;
+	color: var(--laminarflow-muted, #646970);
+	font-size: 13px;
+}
+
+.laminarflow .laminarflow-backup-help {
+	margin: -4px 0 12px 26px;
+	font-size: 13px;
+}
+
+/* The quick check of this site, its result in words */
+
+.laminarflow .laminarflow-checkup-score {
+	margin: 0 0 4px;
+}
+
+.laminarflow .laminarflow-checkup-score .laminarflow-node-value {
+	margin: 0;
+}
+
+.laminarflow .laminarflow-offer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+}
+
+/* What the check-up found */
+
+.laminarflow .laminarflow-all-good {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 12px;
+	padding: 12px 16px;
+	border-radius: 10px;
+	background: var(--laminarflow-green-tint);
+	color: var(--laminarflow-green-text);
+	font-weight: 500;
+}
+
+.laminarflow .laminarflow-findings {
+	overflow: hidden;
+	border: 1px solid var(--laminarflow-border);
+	border-radius: 12px;
+	background: #fff;
+}
+
+.laminarflow .laminarflow-findings:empty {
+	display: none;
+}
+
+.laminarflow .laminarflow-finding + .laminarflow-finding {
+	border-top: 1px solid var(--laminarflow-soft);
+}
+
+.laminarflow .laminarflow-finding > summary,
+.laminarflow .laminarflow-passed > summary {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 18px;
+	cursor: pointer;
+	font-size: 14px;
+	line-height: 1.4;
+	list-style: none;
+}
+
+.laminarflow .laminarflow-finding > summary::-webkit-details-marker,
+.laminarflow .laminarflow-passed > summary::-webkit-details-marker {
+	display: none;
+}
+
+.laminarflow .laminarflow-finding > summary::after,
+.laminarflow .laminarflow-passed > summary::after {
+	flex: none;
+	width: 7px;
+	height: 7px;
+	margin: 0 4px 3px 4px;
+	border-right: 2px solid var(--laminarflow-muted);
+	border-bottom: 2px solid var(--laminarflow-muted);
+	transform: rotate(45deg);
+	content: "";
+}
+
+.laminarflow .laminarflow-finding[open] > summary::after,
+.laminarflow .laminarflow-passed[open] > summary::after {
+	margin-bottom: -3px;
+	transform: rotate(225deg);
+}
+
+.laminarflow .laminarflow-finding > summary:hover,
+.laminarflow .laminarflow-passed > summary:hover {
+	background: #f6f7f7;
+}
+
+.laminarflow .laminarflow-finding > summary:focus-visible,
+.laminarflow .laminarflow-passed > summary:focus-visible {
+	outline-offset: -2px;
+}
+
+.laminarflow .laminarflow-finding-head {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.laminarflow .laminarflow-finding-title {
+	color: var(--laminarflow-ink);
+	font-weight: 500;
+}
+
+.laminarflow .laminarflow-finding-level {
+	color: var(--laminarflow-muted);
+	font-size: 13px;
+}
+
+.laminarflow .laminarflow-done-tag {
+	display: inline-block;
+	align-self: flex-start;
+	padding: 1px 9px;
+	border-radius: 999px;
+	background: var(--laminarflow-green-tint);
+	color: var(--laminarflow-green-text);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.laminarflow .laminarflow-finding-body {
+	padding: 2px 18px 16px 38px;
+}
+
+.laminarflow .laminarflow-finding-body > p {
+	max-width: 80ch;
+	margin: 0 0 10px;
+	color: var(--laminarflow-text-2);
+}
+
+.laminarflow .laminarflow-items {
+	margin: 4px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.laminarflow .laminarflow-item {
+	margin: 0;
+	padding: 12px 0;
+	border-top: 1px solid var(--laminarflow-soft);
+}
+
+.laminarflow .laminarflow-item-head {
+	margin: 0;
+	color: var(--laminarflow-ink);
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.laminarflow .laminarflow-item-head .laminarflow-muted {
+	margin-left: 4px;
+	font-weight: 400;
+}
+
+.laminarflow .laminarflow-edit {
+	margin-left: 8px;
+	font-weight: 400;
+}
+
+.laminarflow .laminarflow-where {
+	margin: 2px 0 0;
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+
+.laminarflow .laminarflow-url {
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: var(--laminarflow-soft);
+	font-size: 12px;
+	word-break: break-all;
+}
+
+.laminarflow .laminarflow-item-head .laminarflow-tag {
+	margin-left: 4px;
+}
+
+.laminarflow .laminarflow-photo {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.laminarflow .laminarflow-photo p {
+	margin: 0;
+}
+
+.laminarflow .laminarflow-thumb {
+	flex: none;
+	width: 48px;
+	height: 48px;
+	border-radius: 6px;
+	background: var(--laminarflow-soft);
+	object-fit: cover;
+}
+
+.laminarflow .laminarflow-thumb-none {
+	display: block;
+}
+
+.laminarflow .laminarflow-fix {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 10px 0 0;
+}
+
+.laminarflow .laminarflow-fix-text input[type="text"] {
+	flex: 1 1 280px;
+	max-width: 640px;
+}
+
+.laminarflow .laminarflow-result {
+	font-size: 13px;
+}
+
+.laminarflow .laminarflow-result.is-ok {
+	color: var(--laminarflow-green-text);
+}
+
+.laminarflow .laminarflow-result.is-error {
+	color: var(--laminarflow-red-text);
+}
+
+.laminarflow .laminarflow-item.is-done .laminarflow-item-head::before {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 8px;
+	border-radius: 50%;
+	background: var(--laminarflow-green);
+	content: "";
+}
+
+.laminarflow .laminarflow-passed {
+	margin: 12px 0 0;
+	border: 1px solid var(--laminarflow-border);
+	border-radius: 12px;
+	background: #fff;
+}
+
+.laminarflow .laminarflow-passed > summary {
+	color: var(--laminarflow-ink);
+	font-weight: 500;
+}
+
+.laminarflow .laminarflow-passed > summary::after {
+	margin-left: auto;
+}
+
+.laminarflow .laminarflow-passed ul {
+	margin: 0;
+	padding: 0 18px 14px 38px;
+}
+
+.laminarflow .laminarflow-passed li {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	margin: 6px 0;
+	font-size: 13px;
+}
+
+.laminarflow .laminarflow-passed li .laminarflow-dot {
+	position: relative;
+	top: -1px;
+}
+
+.laminarflow .laminarflow-foot {
+	margin-top: 8px;
+}
+
+/* The sign-up: one node on the canvas, the form inside */
+
+.laminarflow .laminarflow-back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 8px 0 0;
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.laminarflow .laminarflow-back:hover {
+	text-decoration: underline;
+}
+
+.laminarflow .laminarflow-canvas-form {
+	justify-content: center;
+}
+
+.laminarflow .laminarflow-panel {
+	flex: 0 1 620px;
+	max-width: 620px;
+	padding: 26px 28px 28px;
+}
+
+.laminarflow .laminarflow-panel h2 {
+	margin: 0;
+	color: var(--laminarflow-ink);
+	font-size: 21px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.laminarflow .laminarflow-panel > .laminarflow-node-label {
+	margin: 0 0 14px;
+}
+
+.laminarflow .laminarflow-panel > p {
+	margin: 8px 0 0;
+}
+
+.laminarflow .laminarflow-free,
+.laminarflow .laminarflow-panel > p.laminarflow-free {
+	display: inline-block;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: var(--laminarflow-green-tint);
+	color: var(--laminarflow-green-text);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.laminarflow .laminarflow-panel > p.laminarflow-free {
+	margin-top: 14px;
+}
+
+.laminarflow .laminarflow-panel .laminarflow-account-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 20px;
+	margin-top: 18px;
+	padding-top: 16px;
+	border-top: 1px solid var(--laminarflow-soft);
+}
+
+.laminarflow .laminarflow-form {
+	margin: 20px 0 0;
+}
+
+.laminarflow .laminarflow-node .laminarflow-form {
+	margin-top: 16px;
+}
+
+.laminarflow .laminarflow-form p {
+	margin: 0 0 12px;
+}
+
+.laminarflow .laminarflow-form label {
+	display: block;
+	margin-bottom: 6px;
+	color: var(--laminarflow-ink);
+	font-weight: 600;
+}
+
+.laminarflow .laminarflow-form .regular-text {
+	width: 100%;
+	max-width: 28em;
+}
+
+.laminarflow .laminarflow-panel .laminarflow-form .regular-text {
+	max-width: none;
+}
+
+/* A box to tick: its own bordered line, the box and its words side by side */
+
+.laminarflow .laminarflow-form .laminarflow-check {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	max-width: 62ch;
+	margin: 0 0 10px;
+	padding: 12px 14px;
+	border: 1px solid var(--laminarflow-border);
+	border-radius: 10px;
+	background: #fff;
+}
+
+/* What LaminarFlow can read and change once connected, said in full view beside the button that connects or allows */
+
+.laminarflow .laminarflow-access {
+	max-width: 62ch;
+	margin: 0 0 12px;
+	color: var(--laminarflow-ink, inherit);
+}
+
+.laminarflow .laminarflow-panel .laminarflow-form .laminarflow-access,
+.laminarflow .laminarflow-panel .laminarflow-form .laminarflow-check,
+.laminarflow .laminarflow-panel .laminarflow-form .laminarflow-sent,
+.laminarflow .laminarflow-panel .laminarflow-details {
+	max-width: none;
+}
+
+.laminarflow .laminarflow-form .laminarflow-check:has(input:checked) {
+	border-color: var(--laminarflow-blue);
+	background: var(--laminarflow-blue-tint);
+}
+
+.laminarflow .laminarflow-form .laminarflow-check input[type="checkbox"] {
+	flex: none;
+	margin: 2px 0 0;
+}
+
+.laminarflow .laminarflow-form .laminarflow-check label {
+	display: block;
+	margin: 0;
+	color: var(--laminarflow-text);
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.5;
+}
+
+.laminarflow .laminarflow-form .laminarflow-submit {
+	margin: 18px 0 0;
+}
+
+.wp-core-ui .laminarflow .laminarflow-form .laminarflow-submit .button-hero {
+	min-height: 46px;
+	padding: 11px 28px;
+	font-size: 15px;
+	line-height: 22px;
+}
+
+.laminarflow .laminarflow-form.laminarflow-verify .laminarflow-submit,
+.laminarflow .laminarflow-form.laminarflow-reconnect .laminarflow-submit {
+	margin-top: 14px;
+}
+
+/* The code: six digits, large and spaced */
+
+.laminarflow .laminarflow-form .laminarflow-code {
+	width: 7.5em;
+	min-height: 48px;
+	padding: 0 12px;
+	font-size: 24px;
+	letter-spacing: 0.22em;
+	font-variant-numeric: tabular-nums;
+}
+
+.laminarflow .laminarflow-code-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px;
+}
+
+.laminarflow .laminarflow-code-row p {
+	margin: 0;
+}
+
+.laminarflow .laminarflow-form .laminarflow-code-row .laminarflow-submit {
+	margin: 0;
+}
+
+.laminarflow .laminarflow-code-row .laminarflow-busy {
+	flex-basis: 100%;
+}
+
+.wp-core-ui .laminarflow .laminarflow-code-row .button-primary {
+	min-height: 48px;
+	padding-top: 12px;
+	padding-bottom: 12px;
+	line-height: 22px;
+}
+
+.laminarflow .laminarflow-code-again {
+	margin: 12px 0 0;
+}
+
+/* What is sent: one line under the button */
+
+.laminarflow .laminarflow-form .laminarflow-sent {
+	max-width: 66ch;
+	margin: 12px 0 0;
+	color: var(--laminarflow-muted);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.laminarflow .laminarflow-busy {
+	margin: 10px 0 0;
+	color: var(--laminarflow-text-2);
+	font-size: 13px;
+}
+
+/* The dashboard widget */
+
+.laminarflow-widget .laminarflow-widget-foot {
+	margin-top: 6px;
+}
+
+.laminarflow-widget .laminarflow-widget-list {
+	margin: 14px 0 8px;
+}
+
+.laminarflow-widget .laminarflow-widget-list li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 7px 0;
+	border-top: 1px solid #f0f0f1;
+}
+
+.laminarflow-widget .laminarflow-widget-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 14px 0 0;
+}
+
+.laminarflow-widget .laminarflow-hide {
+	color: #646970;
+}
+
+.laminarflow-widget .laminarflow-widget-foot {
+	margin: 10px 0 0;
+	text-align: right;
+}
+
+.laminarflow-widget .laminarflow-widget-service {
+	margin: 14px 0 0;
+	padding-top: 10px;
+	border-top: 1px solid #f0f0f1;
+	color: #50575e;
+}
+
+/* Wide screens: an item on the left, its fix on the right */
+
+@media screen and (min-width: 1100px) {
+	.laminarflow .laminarflow-item:has(> .laminarflow-fix) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(340px, 1.2fr);
+		align-items: center;
+		column-gap: 24px;
+	}
+
+	.laminarflow .laminarflow-item:has(> .laminarflow-fix) > * {
+		grid-column: 1;
+	}
+
+	.laminarflow .laminarflow-item:has(> .laminarflow-fix) > .laminarflow-fix {
+		grid-row: 1 / span 3;
+		grid-column: 2;
+		margin: 0;
+	}
+}
+
+/* Narrower: the nodes one under the other, the streamlines hidden */
+
+@media screen and (max-width: 1100px) {
+	.laminarflow .laminarflow-canvas {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 16px;
+	}
+
+	.laminarflow .laminarflow-node,
+	.laminarflow .laminarflow-side {
+		flex: none;
+		max-width: none;
+	}
+
+	.laminarflow .laminarflow-lines {
+		display: none;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	/* WordPress's buttons on a phone: 40 px high, their words wrapped inside */
+	.wp-core-ui .laminarflow .button {
+		padding-top: 8px;
+		padding-bottom: 8px;
+		line-height: 22px;
+	}
+
+	.wp-core-ui .laminarflow .laminarflow-actions .button:not(.button-primary) {
+		padding-top: 8px;
+		padding-bottom: 8px;
+		line-height: 22px;
+	}
+
+	.wp-core-ui .laminarflow-widget .laminarflow-submit .button-primary {
+		min-height: 40px;
+		padding: 8px 14px;
+		font-size: 14px;
+		line-height: 22px;
+	}
+
+	.laminarflow .laminarflow-canvas {
+		margin-top: 12px;
+		padding: 12px;
+		border-radius: 12px;
+	}
+
+	.laminarflow .laminarflow-node {
+		padding: 16px 16px 18px;
+	}
+
+	.laminarflow .laminarflow-needs-list {
+		margin: 0 -16px -18px;
+	}
+
+	.laminarflow .laminarflow-needs-list li {
+		padding: 12px 16px;
+	}
+
+	.laminarflow .laminarflow-node-value,
+	.laminarflow .laminarflow-panel h2 {
+		font-size: 19px;
+	}
+
+	.laminarflow .laminarflow-panel {
+		flex-basis: auto;
+		padding: 18px 16px 20px;
+	}
+
+	.laminarflow .laminarflow-account-main {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 16px;
+	}
+
+	.laminarflow .laminarflow-account-buttons {
+		grid-column: 1 / -1;
+	}
+
+	.laminarflow .laminarflow-account-foot {
+		padding: 12px 16px;
+	}
+
+	.laminarflow .laminarflow-finding > summary {
+		padding: 12px 14px;
+	}
+
+	.laminarflow .laminarflow-finding-body {
+		padding: 0 14px 14px;
+	}
+
+	.laminarflow .laminarflow-form .button-hero {
+		width: 100%;
+	}
+
+	.laminarflow .laminarflow-fix-text input[type="text"] {
+		flex-basis: 100%;
+		max-width: none;
+	}
+
+	.laminarflow .laminarflow-ended {
+		padding: 14px 16px;
+	}
+}
+
+/* Phones: a finding's tag under its words, never squeezing them */
+
+@media screen and (max-width: 600px) {
+	.laminarflow .laminarflow-finding > summary {
+		display: grid;
+		grid-template-columns: 8px minmax(0, 1fr) auto;
+		column-gap: 12px;
+		row-gap: 6px;
+	}
+
+	.laminarflow .laminarflow-finding > summary > .laminarflow-tag {
+		grid-row: 2;
+		grid-column: 2;
+		justify-self: start;
+	}
+
+	.laminarflow .laminarflow-finding > summary::after {
+		grid-row: 1;
+		grid-column: 3;
+	}
+}
+
+/* LaminarFlow's part, under the quick check */
+
+.laminarflow .laminarflow-service {
+	margin-top: 32px;
+}
+
+/* The pages taken off, the changes to put back, the menu items hidden */
+
+.laminarflow .laminarflow-off,
+.laminarflow .laminarflow-changed,
+.laminarflow .laminarflow-hidden-items {
+	margin-top: 16px;
+	padding: 4px 20px 16px;
+}
+
+/* The settings of the articles, the page to take off */
+
+.laminarflow .laminarflow-form select {
+	max-width: 100%;
+}
+
+/* A heading inside a section */
+
+.laminarflow .laminarflow-h3 {
+	margin: 16px 0 4px;
+	font-size: 14px;
+}
